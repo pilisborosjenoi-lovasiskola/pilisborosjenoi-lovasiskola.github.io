@@ -11,8 +11,51 @@
 <meta property="og:description" content="Lovasoktatás, tereplovaglás, póniséta és lovastáborok Pilisborosjenőn, a Rozália-kápolnánál.">
 <meta property="og:locale" content="hu_HU">
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}</style>
-<title>Pilisborosjenői Lovasiskola</title>
-<meta name="description" content="Lovasoktatás, tereplovaglás, póniséta és lovastáborok Pilisborosjenőn, a Rozália-kápolnánál.">
+<title>Pilisborosjenői Lovasiskola – lovaglás, póniséta, tereplovaglás Budapest mellett</title>
+<meta name="description" content="Lovasoktatás kezdőknek és haladóknak, póniséta 3 éves kortól, tereplovaglás és lovastáborok Pilisborosjenőn, Budapesttől kb. 20 percre. Lovasóra 8 000 Ft-tól.">
+<link rel="canonical" href="https://pilisborosjenoilovasiskola.hu/">
+<meta property="og:url" content="https://pilisborosjenoilovasiskola.hu/">
+<meta property="og:image" content="https://pilisborosjenoilovasiskola.hu/img/l/01.jpg">
+<meta property="og:site_name" content="Pilisborosjenői Lovasiskola">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Pilisborosjenői Lovasiskola",
+      "url": "https://pilisborosjenoilovasiskola.hu/"
+    },
+    {
+      "@type": ["LocalBusiness", "SportsActivityLocation"],
+      "name": "Pilisborosjenői Lovasiskola",
+      "url": "https://pilisborosjenoilovasiskola.hu/",
+      "logo": "https://pilisborosjenoilovasiskola.hu/img/logo.png",
+      "image": "https://pilisborosjenoilovasiskola.hu/img/l/01.jpg",
+      "telephone": "+36 31 781 5152",
+      "description": "Lovasoktatás, tereplovaglás, póniséta és lovastáborok Pilisborosjenőn, a Rozália-kápolnánál.",
+      "priceRange": "8000–15000 Ft",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Rozália-kápolna",
+        "addressLocality": "Pilisborosjenő",
+        "postalCode": "2097",
+        "addressCountry": "HU"
+      },
+      "areaServed": ["Pilisborosjenő", "Üröm", "Solymár", "Budakeszi", "Budapest"],
+      "sameAs": ["https://www.facebook.com/share/19KiNbmKeY/"],
+      "makesOffer": [
+        {"@type": "Offer", "name": "Póniséta (30 perc)", "price": "8000", "priceCurrency": "HUF"},
+        {"@type": "Offer", "name": "Futószáras oktatás (30 perc)", "price": "8000", "priceCurrency": "HUF"},
+        {"@type": "Offer", "name": "Egyéni edzés (40 perc)", "price": "9000", "priceCurrency": "HUF"},
+        {"@type": "Offer", "name": "Tereplovaglás (60 perc)", "price": "12000", "priceCurrency": "HUF"},
+        {"@type": "Offer", "name": "Lovas mozgásfejlesztés (30 perc)", "price": "15000", "priceCurrency": "HUF"}
+      ]
+    }
+  ]
+}
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
@@ -174,7 +217,8 @@ section{scroll-margin-top:var(--head-h,65px)}
 .chooser-result strong{color:var(--ink)}
 @media (max-width:680px){.chooser{grid-template-columns:1fr}}
 
-.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.price-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+@media (max-width:1180px){.price-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1000px){.price-grid{grid-template-columns:repeat(2,1fr)}}
 .price{background:var(--surface);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;border:2px solid transparent;transition:border-color .25s, transform .25s, box-shadow .25s}
 .price.is-match{border-color:var(--accent);transform:translateY(-6px);box-shadow:var(--shadow)}
@@ -373,7 +417,7 @@ section{scroll-margin-top:var(--head-h,65px)}
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="#top">
-      <img class="logo logo-ink" src="img/logo.png" alt="" width="52" height="52">
+      <img class="logo logo-ink" src="img/logo.png" alt="Pilisborosjenői Lovasiskola logó" width="52" height="52">
       <img class="logo logo-light" src="img/logo-feher.png" alt="" width="52" height="52">
       <span>Pilisborosjenői<br>Lovasiskola</span>
     </a>
@@ -474,6 +518,7 @@ section{scroll-margin-top:var(--head-h,65px)}
           <button class="chip" type="button" data-pick="lunge" aria-pressed="true">Most ülnék először lóra</button>
           <button class="chip" type="button" data-pick="solo" aria-pressed="false">Már lovagolok, fejlődnék</button>
           <button class="chip" type="button" data-pick="trail" aria-pressed="false">Kirándulnék lóháton</button>
+          <button class="chip" type="button" data-pick="move" aria-pressed="false">Mozgásfejlesztés</button>
         </div>
         <div class="select-wrap">
           <select id="pick-select" aria-labelledby="chooser-label">
@@ -481,6 +526,7 @@ section{scroll-margin-top:var(--head-h,65px)}
             <option value="lunge" selected>Most ülnék először lóra</option>
             <option value="solo">Már lovagolok, fejlődnék</option>
             <option value="trail">Kirándulnék lóháton</option>
+            <option value="move">Mozgásfejlesztés</option>
           </select>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </div>
@@ -534,6 +580,18 @@ section{scroll-margin-top:var(--head-h,65px)}
             <h3>Póniséta</h3>
             <p>Vezetett séta pónin, az első ismerkedés a lovakkal a legkisebbeknek.</p>
             <div class="amount num">8 000<small>Ft</small></div>
+          </div>
+        </article>
+        <article class="price" data-id="move">
+          <div class="price-media">
+            <div class="clip"><img src="img/m/13.jpg" alt="Kisfiú ismerkedik a lóval a legelőn" width="675" height="900" loading="lazy"></div>
+            <span class="tag">Fejlesztés</span>
+            <svg class="dial" width="60" height="60" viewBox="0 0 64 64" data-min="30" aria-label="30 perc"><circle class="track" cx="32" cy="32" r="25" fill="none" stroke-width="6"/><circle class="fill" cx="32" cy="32" r="25" fill="none" stroke-width="6" stroke-linecap="round" transform="rotate(-90 32 32)"/><text x="32" y="33" text-anchor="middle">30</text><text class="unit" x="32" y="44" text-anchor="middle">PERC</text></svg>
+          </div>
+          <div class="price-body">
+            <h3>Lovas mozgásfejlesztés</h3>
+            <p>Lóháton végzett, játékos foglalkozás az egyensúly, a koordináció és a testtartás fejlesztésére.</p>
+            <div class="amount num">15 000<small>Ft</small></div>
           </div>
         </article>
       </div>
@@ -598,6 +656,7 @@ section{scroll-margin-top:var(--head-h,65px)}
           <div class="c-item">
             <span class="k">Helyszín</span>
             <span>Pilisborosjenő, Rozália-kápolna</span>
+            <span style="font-size:.85rem;opacity:.75">Budapesttől kb. 20 percre – Üröm, Solymár, Budakeszi és a II–III. kerület felől is könnyen elérhető.</span>
             <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=R%C3%B3z%C3%A1lia%20k%C3%A1polna%20Pilisborosjen%C5%91" target="_blank" rel="noopener">Megnyitás a térképen ↗</a>
           </div>
           <div class="c-item">
@@ -649,7 +708,8 @@ section{scroll-margin-top:var(--head-h,65px)}
     pony:'<strong>Póniséta, 30 perc.</strong> A legkisebbek pónin, vezetve ismerkednek a lovakkal. 3 éves kortól ajánljuk.',
     lunge:'<strong>Futószáras oktatás, 30 perc.</strong> Az oktató tartja a lovat, így az első alkalmakon csak az egyensúlyra és az ülésre kell figyelned.',
     solo:'<strong>Egyéni edzés, 40 perc.</strong> Önállóan lovagolsz, az oktató pedig végig segít a fejlődésben.',
-    trail:'<strong>Tereplovaglás, 1 óra.</strong> Erdők és mezők Pilisborosjenő körül. Hosszabb túrát egyéni egyeztetéssel szervezünk.'
+    trail:'<strong>Tereplovaglás, 1 óra.</strong> Erdők és mezők Pilisborosjenő körül. Hosszabb túrát egyéni egyeztetéssel szervezünk.',
+    move:'<strong>Lovas mozgásfejlesztés, 30 perc.</strong> Lóháton végzett, játékos gyakorlatok az egyensúly, a koordináció és a testtartás fejlesztésére.'
   };
   var chips=document.querySelectorAll('.chip'), out=document.getElementById('chooser-result'), priceRail=document.getElementById('price-rail');
   function pick(id,scroll){
