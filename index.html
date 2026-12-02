@@ -1090,14 +1090,12 @@ section{scroll-margin-top:var(--head-h,65px)}
 </script>
 
 <script>
-/* Karácsonyi utalvány: dec. 24-ig szekció + 10 mp után egyszer felugró ablak (utána 3 napig nem) */
+/* Karácsonyi utalvány: dec. 24-ig szekció + minden oldalbetöltéskor 10 mp után felugró ablak */
 (function(){
   var END=new Date('2026-12-25T00:00:00+01:00');
   if(new Date()>=END){ var sec=document.getElementById('utalvany'); if(sec) sec.remove(); return; }
   var d=document.getElementById('xmas'); if(!d||!d.showModal) return;
-  var KEY='pbj-xmas-2026-shown', DAYS=3;
   if(/[?&]novoucher/.test(location.search)) return;
-  try{ var last=+localStorage.getItem(KEY)||0; if(Date.now()-last < DAYS*864e5) return; }catch(e){}
   var close=function(){ d.close(); };
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('[data-close]')) close(); });
   d.querySelector('[data-go]').addEventListener('click',function(e){
@@ -1113,7 +1111,6 @@ section{scroll-margin-top:var(--head-h,65px)}
     if(document.querySelector('dialog[open]')) return;
     // Ha épp az utalvány részt nézi, nem zavarjuk
     var g=document.getElementById('utalvany'); if(g){ var r=g.getBoundingClientRect(); if(r.top<innerHeight*0.6&&r.bottom>innerHeight*0.4) return; }
-    try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){}
     d.showModal(); d.focus({preventScroll:true});
   }
 })();
