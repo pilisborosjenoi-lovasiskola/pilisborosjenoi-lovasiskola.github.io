@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/lms.css">
+<link rel="stylesheet" href="/assets/lms.css?v=202612021317">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -45,8 +45,8 @@
 </div></main>
 
 <script type="module">
-import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js';
-import { renderTask, TYPES, esc } from '/assets/lms-player.js';
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021317';
+import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021317';
 const $=s=>document.querySelector(s);
 const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
 if(MODE==='demo') $('#demo-note').hidden=false;
@@ -94,5 +94,8 @@ function openTask(a){
 }
 init();
 </script>
+<script>/* ha a program nem töltődik be (pl. régi gyorsítótár), mutassunk segítséget */
+setTimeout(function(){ if([].every.call(document.querySelectorAll('main section'),function(s){return s.hidden;})){ var m=document.querySelector('main .wrap'); var d=document.createElement('div'); d.className='card'; d.style.cssText='max-width:440px;margin:6vh auto;text-align:center';
+d.innerHTML='<h2>Nem töltött be az oldal</h2><p class="muted">Valószínűleg egy régi változat maradt a böngészőben.</p><button class="btn" onclick="location.reload(true)">Újratöltés</button><p class="small muted" style="margin-top:12px">Ha nem segít: Ctrl + F5 (Macen Cmd + Shift + R).</p>'; m.appendChild(d);} },7000);</script>
 </body>
 </html>
