@@ -48,9 +48,30 @@ textarea.input{min-height:110px;resize:vertical}
 .notice{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:.92rem}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:999px;box-shadow:var(--shadow);z-index:50;font-weight:600}
 /* Login */
-.login{max-width:440px;margin:6vh auto 0;text-align:center}
-.login .code{font-size:1.6rem;text-align:center;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-.login .horse{font-size:64px;line-height:1}
+.login{max-width:440px;margin:6vh auto 0}
+.login-split{display:grid;grid-template-columns:1.05fr 1fr;max-width:920px;margin:4vh auto 0;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.login-photo{position:relative;min-height:460px;background:#1D2F24 url(/img/l/16.jpg) center 35%/cover no-repeat}
+.login-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,22,16,.82) 0%,rgba(10,22,16,.25) 55%,rgba(10,22,16,.05) 100%)}
+.login-photo-txt{position:absolute;left:28px;right:28px;bottom:26px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:4px}
+.login-photo-txt b{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.1}
+.login-photo-txt span:last-child{opacity:.85;font-size:.95rem;max-width:32ch}
+.login-photo-txt .eyebrow{color:#F3E3CC}
+.eyebrow{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.login-form{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.login-form h1{margin:6px 0 8px;font-size:2rem}
+.login-form > p.muted{margin:0 0 22px}
+.login-form .code{font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:.75em .9em}
+.login-form .code::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.login-err{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0 0 14px}
+@media (max-width:720px){
+  .login-split{grid-template-columns:1fr;margin:0 -14px;border-radius:0;box-shadow:none;background:transparent}
+  .login-photo{min-height:220px}
+  .login-photo-txt{left:18px;right:18px;bottom:16px}.login-photo-txt b{font-size:1.6rem}.login-photo-txt span:last-child{display:none}
+  #v-login{margin-top:-16px}
+  .login-form{padding:22px 14px 8px}
+  .login-form .eyebrow{display:none}
+  .login-form h1{font-size:1.7rem;margin-top:0}
+}
 /* Task list */
 .task-card{display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;border:0;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;transition:transform .12s}
 .task-card:hover{transform:translateY(-2px)}

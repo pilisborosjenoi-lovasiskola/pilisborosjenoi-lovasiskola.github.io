@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/lms.css?v=202612021317">
+<link rel="stylesheet" href="/assets/lms.css?v=202612021339">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -21,14 +21,20 @@
   <div id="demo-note" class="notice" hidden>🧪 <b>Bemutató mód.</b> Próbáld ki a <span class="codebox">BENCE-DEMO</span> (kicsiknek) vagy a <span class="codebox">LILI-DEMO</span> kóddal.</div>
 
   <section id="v-login" hidden>
-    <form class="card login" id="login-form">
-      <div class="horse">🐴</div>
-      <h1>Szia! Jó, hogy itt vagy!</h1>
-      <p class="muted">Írd be a kódodat, amit az oktatódtól kaptál.</p>
-      <div class="field"><input class="input code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PL. CSILLA-K7M4Q" aria-label="Belépőkód"></div>
-      <p id="login-err" class="small" style="color:var(--bad)" hidden></p>
-      <button class="btn" style="width:100%">Belépés</button>
-    </form>
+    <div class="login-split">
+      <div class="login-photo" role="img" aria-label="Tereplovaglás a Pilis lábánál">
+        <div class="login-photo-txt"><span class="eyebrow">Pilisborosjenői Lovasiskola</span><b>Tanulósarok</b><span>Tananyagok, kvízek és gyakorló feladatok a lovasainknak.</span></div>
+      </div>
+      <form class="login-form" id="login-form">
+        <span class="eyebrow">Tanulósarok</span>
+        <h1>Belépés</h1>
+        <p class="muted">Add meg a belépőkódot, amelyet az oktatódtól kaptál.</p>
+        <div class="field"><label for="code">Belépőkód</label><input class="input code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="pl. CSILLA-K7M4Q"></div>
+        <p id="login-err" class="login-err" hidden></p>
+        <button class="btn" style="width:100%">Belépés <span aria-hidden="true">→</span></button>
+        <p class="small muted" style="margin:16px 0 0">Nincs még kódod? Kérd el az oktatódtól a következő órán.</p>
+      </form>
+    </div>
   </section>
 
   <section id="v-list" hidden>
@@ -45,8 +51,8 @@
 </div></main>
 
 <script type="module">
-import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021317';
-import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021317';
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021339';
+import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021339';
 const $=s=>document.querySelector(s);
 const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
 if(MODE==='demo') $('#demo-note').hidden=false;
