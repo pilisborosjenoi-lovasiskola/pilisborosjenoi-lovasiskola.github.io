@@ -850,6 +850,14 @@ section{scroll-margin-top:var(--head-h,65px)}
         if(es[0].isIntersecting) vid.play().catch(function(){}); else vid.pause();
       }).observe(vid);
     }
+    // Coming back with the browser's Back button (page restored from cache) or to a background tab:
+    // the video stays paused unless we restart it
+    var resume=function(){
+      var r=vid.getBoundingClientRect(); if(r.bottom<=0||r.top>=window.innerHeight) return;
+      var q=vid.play(); if(q&&q.then) q.then(shown,function(){});
+    };
+    window.addEventListener('pageshow',function(e){ if(e.persisted||vid.paused) resume(); });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&vid.paused) resume(); });
   }
 
   // Anchor jumps land exactly below the sticky header
