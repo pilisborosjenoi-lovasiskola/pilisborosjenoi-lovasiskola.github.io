@@ -23,7 +23,15 @@ let sb = null, createClient = null;
 async function client(){
   if(sb) return sb;
   ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:true, storageKey:'pbj-lms-auth' } });
+  const KEY = location.pathname.startsWith('/oktato') ? 'pbj-lms-admin' : 'pbj-lms-rider';
+  try { // korábbi közös kulcs átvétele az oktatói oldalon
+    const legacy = localStorage.getItem('pbj-lms-auth');
+    if (legacy && KEY === 'pbj-lms-admin') {
+      if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, legacy);
+      localStorage.removeItem('pbj-lms-auth');
+    }
+  } catch {}
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:true, storageKey: KEY } });
   return sb;
 }
 function check({ data, error }){ if(error) throw new Error(error.message); return data; }
