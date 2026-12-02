@@ -729,9 +729,19 @@ section{scroll-margin-top:var(--head-h,65px)}
       var on=p.dataset.id===id; p.classList.toggle('is-match',on);
       // On phones the cards sit in a swipe rail: bring the match into view
       if(on&&scroll&&priceRail.scrollWidth>priceRail.clientWidth+4) priceRail.scrollTo({left:p.offsetLeft-20,behavior:'smooth'});
+      if(on&&scroll) showWhole(p);
     });
     out.innerHTML=info[id];
     sel.value=id;
+  }
+  // Scroll the page just enough that the chosen card is fully visible (below the sticky header, above the phone tab bar)
+  function showWhole(el){
+    var r=el.getBoundingClientRect(), gap=16;
+    var top=(document.querySelector('.site-header')||{offsetHeight:0}).offsetHeight+gap;
+    var tb=document.getElementById('tabbar'), bottom=window.innerHeight-((tb&&tb.offsetHeight&&getComputedStyle(tb).display!=='none')?tb.offsetHeight:0)-gap;
+    var dy=0;
+    if(r.height>bottom-top||r.top<top) dy=r.top-top; else if(r.bottom>bottom) dy=r.bottom-bottom;
+    if(Math.abs(dy)>2) window.scrollBy({top:dy,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
   var sel=document.getElementById('pick-select');
   sel.addEventListener('change',function(){pick(sel.value,true)});
