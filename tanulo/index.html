@@ -23,7 +23,7 @@
   <section id="v-login" hidden>
     <form class="card login" id="login-form">
       <div class="horse">🐴</div>
-      <h1>Szia, lovas!</h1>
+      <h1>Üdv a Tanulósarokban!</h1>
       <p class="muted">Írd be a kódodat, amit az oktatódtól kaptál.</p>
       <div class="field"><input class="input code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PL. CSILLA-K7M4Q" aria-label="Belépőkód"></div>
       <p id="login-err" class="small" style="color:var(--bad)" hidden></p>
@@ -64,8 +64,10 @@ $('#login-form').onsubmit=async e=>{ e.preventDefault(); const err=$('#login-err
 $('#logout').onclick=async()=>{ await riderLogout(); me=null; $('#who').textContent=''; $('#logout').hidden=true; $('#code').value=''; show('login'); };
 $('#back').onclick=()=>list();
 
+// Magyar névsorrend: vezetéknév + keresztnév(ek) → „Nagy Anna Mária” → „Anna Mária”
+const firstName=n=>{ const w=String(n||'').trim().split(/\s+/); return w.length>1?w.slice(1).join(' '):w[0]; };
 async function list(){
-  show('list'); $('#hello').textContent=`Szia, ${me.name.split(' ')[0]}! 👋`;
+  show('list'); $('#hello').textContent=`Szia, ${firstName(me.name)}! 👋`;
   const box=$('#tasks'); box.innerHTML='<p class="muted">Betöltés…</p>';
   try{ items=await signFiles(await myAssignments()); }catch(e){ box.innerHTML=`<p style="color:var(--bad)">${esc(e.message)}</p>`; return; }
   const open=items.filter(a=>a.status!=='done').length;
