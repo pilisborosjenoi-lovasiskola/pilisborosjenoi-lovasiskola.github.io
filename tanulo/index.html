@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/lms.css?v=202612021413">
+<link rel="stylesheet" href="/assets/lms.css?v=202612021421">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -51,8 +51,8 @@
 </div></main>
 
 <script type="module">
-import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021413';
-import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021413';
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021421';
+import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021421';
 const $=s=>document.querySelector(s);
 const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
 if(MODE==='demo') $('#demo-note').hidden=false;
@@ -101,6 +101,11 @@ function openTask(a){
   }});
 }
 init();
+// Vissza a főoldalra: ha onnan jött, lépjünk vissza a böngésző előzményeiben – így a főoldal azonnal,
+// a gyorsítótárból jön vissza, és a videó ott folytatódik, ahol abbahagyta
+document.querySelectorAll('#home-btn, .topbar .brand').forEach(a=>a.addEventListener('click',e=>{
+  try{ const r=new URL(document.referrer); if(r.origin===location.origin && r.pathname==='/' && history.length>1){ e.preventDefault(); history.back(); } }catch(x){}
+}));
 </script>
 <script>/* ha a program nem töltődik be (pl. régi gyorsítótár), mutassunk segítséget */
 setTimeout(function(){ if([].every.call(document.querySelectorAll('main section'),function(s){return s.hidden;})){ var m=document.querySelector('main .wrap'); var d=document.createElement('div'); d.className='card'; d.style.cssText='max-width:440px;margin:6vh auto;text-align:center';

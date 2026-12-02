@@ -542,6 +542,8 @@ section{scroll-margin-top:var(--head-h,65px)}
       <source src="video/hero-mobil.mp4" type="video/mp4" media="(max-width: 860px)">
       <source src="video/hero.mp4" type="video/mp4">
     </video>
+    <script>/* a videó letöltése azonnal induljon, ne csak az oldal végén */
+      (function(v){ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); } })(document.getElementById('hero-video'));</script>
     <div class="wrap hero-inner">
       <div class="hero-copy">
         <p class="eyebrow">Pilisborosjenő · Rozália-kápolna</p>
