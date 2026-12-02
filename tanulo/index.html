@@ -45,7 +45,7 @@
 </div></main>
 
 <script type="module">
-import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment } from '/assets/lms-data.js';
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js';
 import { renderTask, TYPES, esc } from '/assets/lms-player.js';
 const $=s=>document.querySelector(s);
 const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
@@ -67,7 +67,7 @@ $('#back').onclick=()=>list();
 async function list(){
   show('list'); $('#hello').textContent=`Szia, ${me.name.split(' ')[0]}! 👋`;
   const box=$('#tasks'); box.innerHTML='<p class="muted">Betöltés…</p>';
-  try{ items=await myAssignments(); }catch(e){ box.innerHTML=`<p style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  try{ items=await signFiles(await myAssignments()); }catch(e){ box.innerHTML=`<p style="color:var(--bad)">${esc(e.message)}</p>`; return; }
   const open=items.filter(a=>a.status!=='done').length;
   $('#list-sub').textContent = items.length ? (open ? `${open} feladat vár rád.` : 'Minden feladatot megcsináltál! 🏆') : 'Még nincs feladatod. Hamarosan kapsz!';
   box.innerHTML='';
@@ -84,10 +84,10 @@ function openTask(a){
   const T=TYPES[a.task.type]||TYPES.lesson; $('#t-type').textContent=T.label; $('#t-title').textContent=a.task.title;
   $('#t-prev').innerHTML = (a.status==='done' ? `<p class="small muted">✅ Ezt már megcsináltad${a.total?` (${a.score}/${a.total} pont)`:''}. Nyugodtan gyakorold újra!</p>` : '')
     + (a.feedback ? `<div class="notice">💬 <b>Az oktató üzenete:</b> ${esc(a.feedback)}</div>` : '');
-  renderTask($('#t-body'), a.task, { priorAnswer:a.answer, onDone: async (res)=>{
+  renderTask($('#t-body'), a.task, { priorAnswer:a.answer, priorFiles:(a.files||[]).filter(f=>f.url), uploadFile:uploadAnswerFile, onDone: async (res)=>{
     const best = a.status==='done' && a.total && res.total && a.score>res.score; // a jobb eredmény marad
-    await submitAssignment(a.id, best ? {score:a.score,total:a.total,answer:res.answer??a.answer} : res);
-    a.status='done'; if(!best){ a.score=res.score??null; a.total=res.total??null; } a.answer=res.answer??a.answer;
+    await submitAssignment(a.id, best ? {score:a.score,total:a.total,answer:res.answer??a.answer,files:res.files} : res);
+    a.status='done'; if(!best){ a.score=res.score??null; a.total=res.total??null; } a.answer=res.answer??a.answer; if(res.files) a.files=res.files;
     if(a.task.type==='lesson'||a.task.type==='homework'){ const t=document.createElement('div'); t.className='toast'; t.textContent='Szuper, elmentve! ✔'; document.body.appendChild(t); setTimeout(()=>{t.remove(); list();},1400); }
     else { const btn=document.createElement('button'); btn.className='btn pine'; btn.style.marginTop='16px'; btn.textContent='Vissza a feladatokhoz'; btn.onclick=()=>list(); $('#t-body').appendChild(btn); }
   }});

@@ -95,12 +95,44 @@ export async function myAssignments(){
   if(!LIVE){ const s=dload(); const id=sessionStorage.getItem('pbj-demo-rider');
     return s.assignments.filter(a=>a.rider_id===id).map(a=>({...a,task:s.tasks.find(t=>t.id===a.task_id)})).filter(a=>a.task).sort((x,y)=>(x.status==='done')-(y.status==='done')||y.created_at.localeCompare(x.created_at)); }
   const c=await client();
-  const rows=check(await c.from('assignments').select('id,status,score,total,answer,feedback,completed_at,created_at,task:tasks(id,type,title,body)').order('created_at',{ascending:false}));
+  const rows=check(await c.from('assignments').select('id,status,score,total,answer,files,feedback,completed_at,created_at,task:tasks(id,type,title,body)').order('created_at',{ascending:false}));
   return rows.filter(a=>a.task).sort((x,y)=>(x.status==='done')-(y.status==='done'));
 }
-export async function submitAssignment(id,{score=null,total=null,answer=null}){
-  if(!LIVE){ const s=dload(); const a=s.assignments.find(x=>x.id===id); Object.assign(a,{status:'done',score,total,answer,completed_at:new Date().toISOString()}); dsave(s); return; }
-  check(await (await client()).rpc('submit_assignment',{ p_id:id, p_score:score, p_total:total, p_answer:answer }));
+export async function submitAssignment(id,{score=null,total=null,answer=null,files=[]}){
+  files=(files||[]).map(({path,name,type,size,url})=>LIVE?{path,name,type,size}:{path,name,type,size,url});
+  if(!LIVE){ const s=dload(); const a=s.assignments.find(x=>x.id===id); Object.assign(a,{status:'done',score,total,answer,files,completed_at:new Date().toISOString()}); dsave(s); return; }
+  check(await (await client()).rpc('submit_assignment',{ p_id:id, p_score:score, p_total:total, p_answer:answer, p_files:files }));
+}
+
+/* A lovas saját feltöltése (fotó, videó, hang) – privát tárhely, saját mappa */
+export const MAX_MB = 50;
+export async function uploadAnswerFile(file){
+  if(file.size > MAX_MB*1e6) throw new Error(`Ez a fájl túl nagy (${Math.round(file.size/1e6)} MB). Legfeljebb ${MAX_MB} MB lehet – egy rövidebb videó jó lesz!`);
+  const type=file.type||'application/octet-stream';
+  if(!/^(image|video|audio)\//.test(type)) throw new Error('Csak fotót, videót vagy hangfelvételt tölthetsz fel.');
+  if(!LIVE){
+    if(type.startsWith('image/')) return {path:'demo', name:file.name, type:'image/jpeg', size:file.size, url:await shrinkToDataURL(file)};
+    if(file.size>1.5e6) throw new Error('Bemutató módban csak kis fájl mehet. Élesben 50 MB-ig bármi.');
+    return {path:'demo', name:file.name, type, size:file.size, url:await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); })};
+  }
+  const c=await client(); const { data:{ session } } = await c.auth.getSession(); if(!session) throw new Error('Lejárt a belépés, lépj be újra.');
+  let body=file; if(type.startsWith('image/') && file.size>600e3){ try{ body=await shrinkToBlob(file); }catch(e){} }
+  const ext=extOf(file, body.type||type);
+  const path=`${session.user.id}/${new Date().toISOString().slice(0,7)}/${uid()}.${ext}`;
+  check(await c.storage.from('answers').upload(path, body, { contentType: body.type||type, upsert:false }));
+  const url = check(await c.storage.from('answers').createSignedUrl(path, 3600)).signedUrl;
+  return {path, name:file.name, type:body.type||type, size:body.size, url};
+}
+function extOf(file,type){ const e=(file.name||'').split('.').pop(); if(e && e!==file.name && e.length<6) return e.toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+  return ({'image/jpeg':'jpg','image/png':'png','audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3','audio/ogg':'ogg','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[type.split(';')[0]]||'bin'; }
+/* Aláírt (1 órás) linkek a privát fájlokhoz – lovasnak és oktatónak is */
+export async function signFiles(list){
+  const all=(list||[]).flatMap(a=>a.files||[]).filter(f=>f.path&&f.path!=='demo'&&!f.url);
+  if(!LIVE || !all.length) return list;
+  const res=check(await (await client()).storage.from('answers').createSignedUrls([...new Set(all.map(f=>f.path))], 3600));
+  const m=new Map(res.filter(r=>r.signedUrl).map(r=>[r.path,r.signedUrl]));
+  for(const f of all) f.url=m.get(f.path)||null;
+  return list;
 }
 
 /* ================= OKTATÓ ================= */
@@ -171,7 +203,7 @@ export async function assign(taskId,riderIds){
 }
 export async function listAssignments(){
   if(!LIVE){ const s=dload(); return s.assignments.map(a=>({...a,rider:s.riders.find(r=>r.id===a.rider_id),task:s.tasks.find(t=>t.id===a.task_id)})).filter(a=>a.rider&&a.task).sort((x,y)=>(y.completed_at||y.created_at).localeCompare(x.completed_at||x.created_at)); }
-  return check(await (await client()).from('assignments').select('id,status,score,total,answer,feedback,completed_at,created_at,rider:riders(id,name,grp),task:tasks(id,title,type)').order('created_at',{ascending:false}));
+  return check(await (await client()).from('assignments').select('id,status,score,total,answer,files,feedback,completed_at,created_at,rider:riders(id,name,grp),task:tasks(id,title,type)').order('created_at',{ascending:false}));
 }
 export async function setFeedback(id,text){
   if(!LIVE){ const s=dload(); s.assignments.find(a=>a.id===id).feedback=text; dsave(s); return; }
@@ -188,11 +220,13 @@ export async function reopen(id){
 
 /* Képek, PDF-ek, videók feltöltése */
 export async function uploadMedia(file){
+  if(file.size > MAX_MB*1e6) throw new Error(`A fájl túl nagy (${Math.round(file.size/1e6)} MB). Legfeljebb ${MAX_MB} MB lehet. Hosszabb videót tölts fel YouTube-ra (akár „nem nyilvános” módban), és a linkjét add meg.`);
   if(!LIVE){
+    if(file.type.startsWith('audio/') && file.size<=1.5e6) return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); });
     if(file.size>1.5e6 && !file.type.startsWith('image/')) throw new Error('Demó módban csak képet lehet feltölteni. Élesben PDF és videó is mehet.');
     return await shrinkToDataURL(file);
   }
-  const c=await client(); const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const c=await client(); const ext=extOf(file, file.type||'');
   const path=new Date().toISOString().slice(0,7)+'/'+uid()+'.'+ext;
   let body=file; if(file.type.startsWith('image/') && file.size>600e3){ body=await shrinkToBlob(file); }
   check(await c.storage.from('media').upload(path, body, { contentType: body.type||file.type, upsert:false }));
