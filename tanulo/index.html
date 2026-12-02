@@ -9,12 +9,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/lms.css?v=202612021339">
+<link rel="stylesheet" href="/assets/lms.css?v=202612021413">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="/"><img src="/img/logo.png" alt="">Tanulósarok</a>
-  <div class="row"><span class="who" id="who"></span><button class="btn ghost small" id="logout" hidden>Kilépés</button></div>
+  <div class="row"><a class="btn ghost small home-btn" id="home-btn" href="/"><span aria-hidden="true">←</span> <span class="hb-long">Vissza a főoldalra</span><span class="hb-short">Főoldal</span></a><span class="who" id="who"></span><button class="btn ghost small" id="logout" hidden>Kilépés</button></div>
 </div></header>
 
 <main><div class="wrap">
@@ -51,8 +51,8 @@
 </div></main>
 
 <script type="module">
-import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021339';
-import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021339';
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment, uploadAnswerFile, signFiles } from '/assets/lms-data.js?v=202612021413';
+import { renderTask, TYPES, esc } from '/assets/lms-player.js?v=202612021413';
 const $=s=>document.querySelector(s);
 const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
 if(MODE==='demo') $('#demo-note').hidden=false;

@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/lms.css?v=202612021339">
+<link rel="stylesheet" href="/assets/lms.css?v=202612021413">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -67,8 +67,8 @@
 <input type="file" id="file" hidden>
 
 <script type="module">
-import * as D from '/assets/lms-data.js?v=202612021339';
-import { renderTask, TYPES, GAME_KINDS, esc, filesHTML, recordAudio, canRecord } from '/assets/lms-player.js?v=202612021339';
+import * as D from '/assets/lms-data.js?v=202612021413';
+import { renderTask, TYPES, GAME_KINDS, esc, filesHTML, recordAudio, canRecord } from '/assets/lms-player.js?v=202612021413';
 const $=s=>document.querySelector(s);
 const dlg=$('#dlg'), dlgBody=$('#dlg-body');
 const toast=m=>{ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); };

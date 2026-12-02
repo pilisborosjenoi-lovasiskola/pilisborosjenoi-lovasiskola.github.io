@@ -1,5 +1,5 @@
 // Adatréteg: Supabase (éles) vagy localStorage (demó), ugyanazzal a felülettel.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './lms-config.js?v=202612021339';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './lms-config.js?v=202612021413';
 
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const MODE = LIVE ? 'live' : 'demo';
