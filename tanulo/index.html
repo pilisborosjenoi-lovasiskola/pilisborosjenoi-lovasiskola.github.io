@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F4536">
+<title>Tanulósarok – Pilisborosjenői Lovasiskola</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lms.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="/"><img src="/img/logo.png" alt="">Tanulósarok</a>
+  <div class="row"><span class="who" id="who"></span><button class="btn ghost small" id="logout" hidden>Kilépés</button></div>
+</div></header>
+
+<main><div class="wrap">
+  <div id="demo-note" class="notice" hidden>🧪 <b>Bemutató mód.</b> Próbáld ki a <span class="codebox">BENCE-DEMO</span> (kicsiknek) vagy a <span class="codebox">LILI-DEMO</span> kóddal.</div>
+
+  <section id="v-login" hidden>
+    <form class="card login" id="login-form">
+      <div class="horse">🐴</div>
+      <h1>Szia, lovas!</h1>
+      <p class="muted">Írd be a kódodat, amit az oktatódtól kaptál.</p>
+      <div class="field"><input class="input code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PL. CSILLA-K7M4Q" aria-label="Belépőkód"></div>
+      <p id="login-err" class="small" style="color:var(--bad)" hidden></p>
+      <button class="btn" style="width:100%">Belépés</button>
+    </form>
+  </section>
+
+  <section id="v-list" hidden>
+    <h1 id="hello"></h1>
+    <p class="muted" id="list-sub"></p>
+    <div class="grid" id="tasks"></div>
+  </section>
+
+  <section id="v-task" hidden>
+    <button class="btn ghost small" id="back" style="margin-bottom:16px">← Vissza a feladatokhoz</button>
+    <div class="player" style="margin-bottom:14px"><span class="tag" id="t-type"></span><h1 id="t-title" style="margin-top:8px"></h1><div id="t-prev"></div></div>
+    <div id="t-body"></div>
+  </section>
+</div></main>
+
+<script type="module">
+import { MODE, riderLogin, riderSession, riderLogout, myAssignments, submitAssignment } from '/assets/lms-data.js';
+import { renderTask, TYPES, esc } from '/assets/lms-player.js';
+const $=s=>document.querySelector(s);
+const views=['login','list','task']; const show=v=>views.forEach(x=>$('#v-'+x).hidden=x!==v);
+if(MODE==='demo') $('#demo-note').hidden=false;
+let me=null, items=[];
+
+async function init(){
+  try{ me=await riderSession(); }catch(e){ me=null; }
+  if(!me){ show('login'); $('#code').focus(); return; }
+  $('#who').textContent=me.name; $('#logout').hidden=false; await list();
+}
+$('#login-form').onsubmit=async e=>{ e.preventDefault(); const err=$('#login-err'); err.hidden=true;
+  const btn=e.submitter; btn.disabled=true;
+  try{ me=await riderLogin($('#code').value); $('#who').textContent=me.name; $('#logout').hidden=false; await list(); }
+  catch(x){ err.textContent=x.message; err.hidden=false; } finally{ btn.disabled=false; } };
+$('#logout').onclick=async()=>{ await riderLogout(); me=null; $('#who').textContent=''; $('#logout').hidden=true; $('#code').value=''; show('login'); };
+$('#back').onclick=()=>list();
+
+async function list(){
+  show('list'); $('#hello').textContent=`Szia, ${me.name.split(' ')[0]}! 👋`;
+  const box=$('#tasks'); box.innerHTML='<p class="muted">Betöltés…</p>';
+  try{ items=await myAssignments(); }catch(e){ box.innerHTML=`<p style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  const open=items.filter(a=>a.status!=='done').length;
+  $('#list-sub').textContent = items.length ? (open ? `${open} feladat vár rád.` : 'Minden feladatot megcsináltál! 🏆') : 'Még nincs feladatod. Hamarosan kapsz!';
+  box.innerHTML='';
+  for(const a of items){
+    const T=TYPES[a.task.type]||TYPES.lesson; const done=a.status==='done';
+    const el=document.createElement('button'); el.className='task-card'+(done?' done':'');
+    el.innerHTML=`<div class="ico">${T.ico}</div><div style="flex:1"><div class="t">${esc(a.task.title)}</div>
+      <div class="row small muted" style="margin-top:4px"><span class="tag ${done?'ok':'new'}">${done?'Kész':'Új'}</span><span>${T.label}</span>${done&&a.total?`<span>· ${a.score}/${a.total} pont</span>`:''}${a.feedback?'<span>· 💬 Üzenet az oktatótól</span>':''}</div></div><div aria-hidden="true">›</div>`;
+    el.onclick=()=>openTask(a); box.appendChild(el);
+  }
+}
+function openTask(a){
+  show('task'); window.scrollTo(0,0);
+  const T=TYPES[a.task.type]||TYPES.lesson; $('#t-type').textContent=T.label; $('#t-title').textContent=a.task.title;
+  $('#t-prev').innerHTML = (a.status==='done' ? `<p class="small muted">✅ Ezt már megcsináltad${a.total?` (${a.score}/${a.total} pont)`:''}. Nyugodtan gyakorold újra!</p>` : '')
+    + (a.feedback ? `<div class="notice">💬 <b>Az oktató üzenete:</b> ${esc(a.feedback)}</div>` : '');
+  renderTask($('#t-body'), a.task, { priorAnswer:a.answer, onDone: async (res)=>{
+    const best = a.status==='done' && a.total && res.total && a.score>res.score; // a jobb eredmény marad
+    await submitAssignment(a.id, best ? {score:a.score,total:a.total,answer:res.answer??a.answer} : res);
+    a.status='done'; if(!best){ a.score=res.score??null; a.total=res.total??null; } a.answer=res.answer??a.answer;
+    if(a.task.type==='lesson'||a.task.type==='homework'){ const t=document.createElement('div'); t.className='toast'; t.textContent='Szuper, elmentve! ✔'; document.body.appendChild(t); setTimeout(()=>{t.remove(); list();},1400); }
+    else { const btn=document.createElement('button'); btn.className='btn pine'; btn.style.marginTop='16px'; btn.textContent='Vissza a feladatokhoz'; btn.onclick=()=>list(); $('#t-body').appendChild(btn); }
+  }});
+}
+init();
+</script>
+</body>
+</html>

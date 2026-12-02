@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /oktato/
+Disallow: /tanulo/
 
 Sitemap: https://pilisborosjenoilovasiskola.hu/sitemap.xml

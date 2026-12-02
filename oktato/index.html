@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F4536">
+<title>Oktatói felület – Pilisborosjenői Lovasiskola</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lms.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="/"><img src="/img/logo.png" alt="">Oktatói felület</a>
+  <div class="row"><span class="who" id="who"></span><button class="btn ghost small" id="logout" hidden>Kilépés</button></div>
+</div></header>
+
+<main><div class="wrap">
+  <div id="demo-note" class="notice" hidden>🧪 <b>Bemutató mód.</b> Az adatok csak ebben a böngészőben tárolódnak, amíg a Supabase nincs bekötve. A lovasoldal: <a href="/tanulo/" target="_blank">/tanulo</a>. <button class="btn ghost small" id="demo-reset" style="margin-left:6px">Demó visszaállítása</button></div>
+
+  <section id="v-login" hidden>
+    <form class="card login" id="login-form" style="text-align:left">
+      <h1 style="text-align:center">Oktatói belépés</h1>
+      <div class="field"><label for="em">E-mail-cím</label><input class="input" id="em" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="pw">Jelszó</label><input class="input" id="pw" type="password" autocomplete="current-password" required></div>
+      <p id="login-err" class="small" style="color:var(--bad)" hidden></p>
+      <button class="btn" style="width:100%">Belépés</button>
+    </form>
+  </section>
+
+  <section id="v-app" hidden>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="answers" aria-selected="true">📥 Válaszok</button>
+      <button role="tab" data-tab="riders">🧑 Lovasok</button>
+      <button role="tab" data-tab="tasks">📚 Feladatok</button>
+    </nav>
+
+    <div data-pane="answers">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Válaszok és haladás</h2>
+        <div class="row"><select class="input" id="f-rider" style="width:auto"></select><select class="input" id="f-status" style="width:auto"><option value="">Mind</option><option value="done">Kész</option><option value="new">Még nincs kész</option></select></div>
+      </div>
+      <div id="answers"></div>
+    </div>
+
+    <div data-pane="riders" hidden>
+      <h2>Lovasok</h2>
+      <form class="card row" id="rider-form" style="margin-bottom:16px;align-items:flex-end">
+        <div class="field" style="flex:2 1 200px;margin:0"><label for="r-name">Név</label><input class="input" id="r-name" placeholder="pl. Kovács Csilla" required></div>
+        <div class="field" style="flex:1 1 140px;margin:0"><label for="r-grp">Csoport (nem kötelező)</label><input class="input" id="r-grp" list="groups" placeholder="pl. Kicsik"></div>
+        <button class="btn">+ Lovas felvétele</button>
+      </form>
+      <datalist id="groups"></datalist>
+      <div id="riders"></div>
+    </div>
+
+    <div data-pane="tasks" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Feladatok</h2><button class="btn" id="new-task">+ Új feladat</button></div>
+      <div class="grid cols-2" id="tasks"></div>
+    </div>
+  </section>
+</div></main>
+
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+<input type="file" id="file" hidden>
+
+<script type="module">
+import * as D from '/assets/lms-data.js';
+import { renderTask, TYPES, GAME_KINDS, esc } from '/assets/lms-player.js';
+const $=s=>document.querySelector(s);
+const dlg=$('#dlg'), dlgBody=$('#dlg-body');
+const toast=m=>{ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); };
+const safe=fn=>async(...a)=>{ try{ return await fn(...a); }catch(e){ alert(e.message); } };
+let riders=[], tasks=[], answers=[];
+
+if(D.MODE==='demo') $('#demo-note').hidden=false;
+$('#demo-reset').onclick=()=>{ if(confirm('Visszaállítod a bemutató adatokat?')){ D.resetDemo(); location.reload(); } };
+
+async function init(){
+  let me=null; try{ me=await D.adminSession(); }catch(e){}
+  if(!me){ $('#v-login').hidden=false; return; }
+  $('#who').textContent=me.email; $('#logout').hidden=D.MODE==='demo'; $('#v-login').hidden=true; $('#v-app').hidden=false;
+  await reloadAll();
+}
+$('#login-form').onsubmit=async e=>{ e.preventDefault(); const err=$('#login-err'); err.hidden=true;
+  try{ await D.adminLogin($('#em').value.trim(), $('#pw').value); await init(); }catch(x){ err.textContent=x.message; err.hidden=false; } };
+$('#logout').onclick=async()=>{ await D.adminLogout(); location.reload(); };
+
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b)); document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); });
+
+async function reloadAll(){ [riders,tasks,answers]=await Promise.all([D.listRiders(),D.listTasks(),D.listAssignments()]); drawRiders(); drawTasks(); drawAnswers(); }
+
+/* ---------- Lovasok ---------- */
+function drawRiders(){
+  $('#groups').innerHTML=[...new Set(riders.map(r=>r.grp).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
+  const fr=$('#f-rider'), cur=fr.value; fr.innerHTML='<option value="">Minden lovas</option>'+riders.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join(''); fr.value=cur;
+  if(!riders.length){ $('#riders').innerHTML='<p class="muted">Még nincs lovas. Vedd fel az elsőt fent!</p>'; return; }
+  $('#riders').innerHTML=`<table class="list"><thead><tr><th>Név</th><th>Csoport</th><th>Belépőkód</th><th>Haladás</th><th></th></tr></thead><tbody>${riders.map(r=>{
+    const mine=answers.filter(a=>a.rider?.id===r.id), done=mine.filter(a=>a.status==='done').length;
+    return `<tr data-id="${r.id}"><td><b>${esc(r.name)}</b></td><td>${esc(r.grp||'–')}</td><td><span class="codebox">${esc(r.code)}</span> <button class="btn ghost small" data-act="copy">Másolás</button></td><td>${done}/${mine.length}</td>
+    <td class="row" style="justify-content:flex-end"><button class="btn ghost small" data-act="edit">Szerkesztés</button><button class="btn ghost small" data-act="code">Új kód</button><button class="btn ghost small" data-act="del">Törlés</button></td></tr>`;}).join('')}</tbody></table>`;
+  $('#riders').querySelectorAll('button[data-act]').forEach(b=>b.onclick=safe(async()=>{
+    const id=b.closest('tr').dataset.id, r=riders.find(x=>x.id===id);
+    if(b.dataset.act==='copy'){ await navigator.clipboard.writeText(`Szia! A Tanulósarok belépőkódod: ${r.code}\nItt tudsz belépni: https://pilisborosjenoilovasiskola.hu/tanulo/`); toast('Kód és link vágólapra másolva'); }
+    if(b.dataset.act==='edit'){ const name=prompt('Név:',r.name); if(name===null) return; const grp=prompt('Csoport:',r.grp||''); if(grp===null) return; await D.updateRider(id,{name:name.trim()||r.name,grp:grp.trim()}); await reloadAll(); }
+    if(b.dataset.act==='code'){ if(!confirm(`Új kódot generálsz ${r.name} számára? A régi kód ezután nem működik.`)) return; const c=await D.regenCode(id); await reloadAll(); alert(`${r.name} új kódja: ${c}`); }
+    if(b.dataset.act==='del'){ if(!confirm(`Biztosan törlöd: ${r.name}? A válaszai is törlődnek.`)) return; await D.deleteRider(id); await reloadAll(); }
+  }));
+}
+$('#rider-form').onsubmit=safe(async e=>{ e.preventDefault(); const btn=e.submitter; btn.disabled=true;
+  try{ const r=await D.createRider({name:$('#r-name').value,grp:$('#r-grp').value.trim()}); $('#r-name').value=''; await reloadAll(); toast(`${r.name} felvéve – kód: ${r.code}`); } finally{ btn.disabled=false; } });
+
+/* ---------- Feladatok ---------- */
+function drawTasks(){
+  if(!tasks.length){ $('#tasks').innerHTML='<p class="muted">Még nincs feladat.</p>'; return; }
+  $('#tasks').innerHTML=tasks.map(t=>{ const T=TYPES[t.type]; const n=answers.filter(a=>a.task?.id===t.id).length;
+    return `<div class="card" data-id="${t.id}"><div class="row" style="justify-content:space-between"><span class="tag">${T.ico} ${T.label}${t.type==='game'?' · '+GAME_KINDS[t.body?.kind]:''}</span><span class="small muted">${n} lovasnak kiosztva</span></div>
+    <h3 style="margin:10px 0 14px">${esc(t.title)}</h3><div class="row"><button class="btn small" data-act="assign">Kiosztás</button><button class="btn ghost small" data-act="prev">Előnézet</button><button class="btn ghost small" data-act="edit">Szerkesztés</button><button class="btn ghost small" data-act="del">Törlés</button></div></div>`; }).join('');
+  $('#tasks').querySelectorAll('button[data-act]').forEach(b=>b.onclick=safe(async()=>{
+    const t=tasks.find(x=>x.id===b.closest('[data-id]').dataset.id);
+    if(b.dataset.act==='prev') preview(t); if(b.dataset.act==='edit') builder(structuredClone(t)); if(b.dataset.act==='assign') assignDlg(t);
+    if(b.dataset.act==='del'){ if(!confirm(`Törlöd: „${t.title}”? A kiosztások és válaszok is törlődnek.`)) return; await D.deleteTask(t.id); await reloadAll(); }
+  }));
+}
+$('#new-task').onclick=()=>builder({type:'lesson',title:'',body:{blocks:[{t:'text',text:''}]}});
+
+function preview(t){
+  dlgBody.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="tag">Előnézet – így látja a lovas</span><button class="btn ghost small" id="x">Bezárás</button></div><h2>${esc(t.title)}</h2><div id="pv"></div>`;
+  $('#x').onclick=()=>dlg.close(); renderTask($('#pv'),t,{onDone:()=>{}}); dlg.showModal();
+}
+function assignDlg(t){
+  const groups=[...new Set(riders.map(r=>r.grp).filter(Boolean))];
+  const has=new Set(answers.filter(a=>a.task?.id===t.id).map(a=>a.rider?.id));
+  dlgBody.innerHTML=`<h2>Kiosztás: ${esc(t.title)}</h2>
+    ${groups.length?`<div class="row small" style="margin-bottom:8px">Csoport kijelölése: ${groups.map(g=>`<button class="btn ghost small" data-g="${esc(g)}">${esc(g)}</button>`).join('')}<button class="btn ghost small" data-g="*">Mindenki</button></div>`:''}
+    <div class="picklist">${riders.map(r=>`<label><input type="checkbox" value="${r.id}" ${has.has(r.id)?'checked disabled':''}> ${esc(r.name)} <span class="muted small">${esc(r.grp||'')}${has.has(r.id)?' · már kiosztva':''}</span></label>`).join('')||'<p class="muted">Előbb vegyél fel lovasokat.</p>'}</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" id="c">Mégse</button><button class="btn" id="ok">Kiosztom</button></div>`;
+  dlgBody.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>dlgBody.querySelectorAll('input:not(:disabled)').forEach(i=>{ const r=riders.find(x=>x.id===i.value); if(b.dataset.g==='*'||r.grp===b.dataset.g) i.checked=true; }));
+  $('#c').onclick=()=>dlg.close();
+  $('#ok').onclick=safe(async()=>{ const ids=[...dlgBody.querySelectorAll('input:checked:not(:disabled)')].map(i=>i.value); if(!ids.length) return alert('Jelölj ki legalább egy lovast.'); const n=await D.assign(t.id,ids); dlg.close(); await reloadAll(); toast(`${n} lovasnak kiosztva`); });
+  dlg.showModal();
+}
+
+/* ---------- Válaszok ---------- */
+$('#f-rider').onchange=drawAnswers; $('#f-status').onchange=drawAnswers;
+function drawAnswers(){
+  const fr=$('#f-rider').value, fs=$('#f-status').value;
+  const list=answers.filter(a=>(!fr||a.rider?.id===fr)&&(!fs||(fs==='done'?a.status==='done':a.status!=='done')));
+  if(!list.length){ $('#answers').innerHTML='<p class="muted">Nincs megjeleníthető feladat. Ossz ki feladatokat a „Feladatok” fülön!</p>'; return; }
+  const d=s=>s?new Date(s).toLocaleDateString('hu-HU',{month:'short',day:'numeric'}):'';
+  $('#answers').innerHTML=`<table class="list"><thead><tr><th>Lovas</th><th>Feladat</th><th>Állapot</th><th>Válasz</th><th></th></tr></thead><tbody>${list.map(a=>`<tr data-id="${a.id}">
+    <td><b>${esc(a.rider.name)}</b><div class="small muted">${esc(a.rider.grp||'')}</div></td>
+    <td>${TYPES[a.task.type].ico} ${esc(a.task.title)}</td>
+    <td>${a.status==='done'?`<span class="tag ok">Kész</span><div class="small muted">${d(a.completed_at)}${a.total?` · ${a.score}/${a.total}`:''}</div>`:'<span class="tag new">Még nincs kész</span>'}</td>
+    <td style="max-width:280px">${a.answer?`<div class="small" style="white-space:pre-wrap">${esc(a.answer)}</div>`:'<span class="muted small">–</span>'}${a.feedback?`<div class="small" style="margin-top:6px">💬 <i>${esc(a.feedback)}</i></div>`:''}</td>
+    <td><div class="row" style="justify-content:flex-end"><button class="btn ghost small" data-act="fb">💬 Üzenet</button>${a.status==='done'?'<button class="btn ghost small" data-act="re">Újranyitás</button>':''}<button class="btn ghost small" data-act="rm">Visszavonás</button></div></td></tr>`).join('')}</tbody></table>`;
+  $('#answers').querySelectorAll('button[data-act]').forEach(b=>b.onclick=safe(async()=>{
+    const a=answers.find(x=>x.id===b.closest('tr').dataset.id);
+    if(b.dataset.act==='fb'){ const t=prompt(`Üzenet ${a.rider.name} számára (a feladatnál látja):`,a.feedback||''); if(t===null) return; await D.setFeedback(a.id,t.trim()||null); }
+    if(b.dataset.act==='re'){ await D.reopen(a.id); }
+    if(b.dataset.act==='rm'){ if(!confirm('Visszavonod ezt a kiosztást?')) return; await D.unassign(a.id); }
+    await reloadAll();
+  }));
+}
+
+/* ---------- Feladatszerkesztő ---------- */
+const pickFile=(accept)=>new Promise(res=>{ const f=$('#file'); f.value=''; f.accept=accept; f.onchange=()=>res(f.files[0]||null); f.click(); });
+async function upload(accept){ const f=await pickFile(accept); if(!f) return null; toast('Feltöltés…'); const url=await D.uploadMedia(f); return {url,name:f.name}; }
+
+function builder(t){
+  const b=t.body||(t.body={});
+  const defaults={ lesson:{blocks:[{t:'text',text:''}]}, quiz:{questions:[{q:'',options:['',''],correct:0}]}, homework:{text:''},
+    match:{kind:'match',prompt:'Kösd össze, ami összetartozik!',pairs:[{a:{},b:{}},{a:{},b:{}},{a:{},b:{}}]},
+    pick:{kind:'pick',rounds:[{prompt:'',options:[{},{},{}],correct:0}]}, order:{kind:'order',prompt:'Rakd sorba!',items:[{},{},{}]} };
+  const draw=()=>{
+    const kind=t.type==='game'?b.kind:t.type;
+    dlgBody.innerHTML=`<h2>${t.id?'Feladat szerkesztése':'Új feladat'}</h2><div class="builder">
+      <div class="field"><label>Cím</label><input class="input" id="b-title" value="${esc(t.title)}" placeholder="pl. A ló testrészei"></div>
+      <div class="row" style="margin-bottom:14px"><div class="field" style="flex:1;margin:0"><label>Típus</label><select class="input" id="b-type">
+        <option value="lesson">📖 Tananyag (szöveg, kép, videó, PDF)</option><option value="quiz">❓ Kvíz</option>
+        <option value="match">🧩 Játék: párosítás</option><option value="pick">🧩 Játék: válaszd ki!</option><option value="order">🧩 Játék: rakd sorba!</option>
+        <option value="homework">🏇 Gyakorlati házi feladat</option></select></div></div>
+      <div id="b-content"></div>
+      <div class="field" id="ask-wrap"><label>Kérdés szöveges válaszhoz (nem kötelező)</label><input class="input" id="b-ask" value="${esc(b.ask||'')}" placeholder="pl. Mit tanultál ma a lóápolásról?"><span class="small muted">Ha kitöltöd, a lovas írásban válaszolhat, és te látod a „Válaszok” fülön.</span></div>
+      <div class="row" style="justify-content:space-between;margin-top:18px"><button class="btn ghost" id="b-prev">Előnézet</button><div class="row"><button class="btn ghost" id="b-cancel">Mégse</button><button class="btn" id="b-save">Mentés</button></div></div></div>`;
+    $('#b-type').value=kind; $('#b-type').disabled=!!t.id&&false;
+    $('#b-title').oninput=e=>t.title=e.target.value; $('#b-ask').oninput=e=>b.ask=e.target.value;
+    $('#ask-wrap').hidden = t.type==='game';
+    $('#b-type').onchange=e=>{ const v=e.target.value; if(!confirm('A típus váltásakor a mostani tartalom elvész. Folytatod?')){ e.target.value=kind; return; }
+      t.type=['match','pick','order'].includes(v)?'game':v; t.body=structuredClone(defaults[v]); Object.assign(b,{}); for(const k of Object.keys(b)) delete b[k]; Object.assign(b,t.body); t.body=b; draw(); };
+    content($('#b-content'),kind);
+    $('#b-cancel').onclick=()=>dlg.close();
+    $('#b-prev').onclick=()=>{ const keep=dlgBody.innerHTML; dlgBody.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="tag">Előnézet</span><button class="btn ghost small" id="pb">← Vissza a szerkesztéshez</button></div><h2>${esc(t.title)}</h2><div id="pv"></div>`; $('#pb').onclick=draw; renderTask($('#pv'),clean(t),{onDone:()=>{}}); };
+    $('#b-save').onclick=safe(async()=>{ const c=clean(t); const err=validate(c); if(err) return alert(err); await D.saveTask(c); dlg.close(); await reloadAll(); toast('Feladat elmentve'); });
+  };
+  // Elem szerkesztő (szöveg/emoji + kép)
+  const itemEd=(it,label)=>{ const el=document.createElement('div'); el.className='row'; el.style.flex='1';
+    el.innerHTML=`${it.img?`<img class="thumb" src="${esc(it.img)}" alt="">`:''}<input class="input" style="flex:1;min-width:120px" placeholder="${label}" value="${esc(it.text||'')}"><button type="button" class="btn ghost small">${it.img?'Kép csere':'🖼 Kép'}</button>${it.img?'<button type="button" class="btn ghost small">✕</button>':''}`;
+    el.querySelector('input').oninput=e=>it.text=e.target.value;
+    const [up,rm]=el.querySelectorAll('button'); up.onclick=safe(async()=>{ const r=await upload('image/*'); if(r){ it.img=r.url; draw(); } }); if(rm) rm.onclick=()=>{ delete it.img; draw(); };
+    return el; };
+  const listEd=(arr,make,{min=1,add,addLabel='+ Új',reorder=false}={})=>{ const box=document.createElement('div');
+    arr.forEach((x,i)=>{ const it=document.createElement('div'); it.className='item'; it.appendChild(make(x,i));
+      const ctl=document.createElement('div'); ctl.className='row'; ctl.style.marginTop='8px'; ctl.style.justifyContent='flex-end';
+      if(reorder){ ctl.innerHTML+='<button type="button" class="btn ghost small" data-m="-1">↑</button><button type="button" class="btn ghost small" data-m="1">↓</button>'; }
+      if(arr.length>min) ctl.innerHTML+='<button type="button" class="btn ghost small" data-d>Törlés</button>';
+      ctl.querySelectorAll('[data-m]').forEach(bt=>bt.onclick=()=>{ const j=i+ +bt.dataset.m; if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; draw(); });
+      const del=ctl.querySelector('[data-d]'); if(del) del.onclick=()=>{ arr.splice(i,1); draw(); };
+      it.appendChild(ctl); box.appendChild(it); });
+    if(add){ const ab=document.createElement('div'); ab.className='row'; (Array.isArray(add)?add:[[addLabel,add]]).forEach(([l,fn])=>{ const bt=document.createElement('button'); bt.type='button'; bt.className='btn ghost small'; bt.textContent=l; bt.onclick=safe(async()=>{ const v=await fn(); if(v){ arr.push(v); draw(); } }); ab.appendChild(bt); }); box.appendChild(ab); }
+    return box; };
+  const content=(root,kind)=>{
+    if(kind==='lesson'){
+      root.innerHTML='<label class="small" style="font-weight:600">Tartalom</label>';
+      root.appendChild(listEd(b.blocks,(bl)=>{ const el=document.createElement('div'); el.style.flex='1';
+        if(bl.t==='text'){ el.innerHTML='<div class="small muted">Szöveg</div><textarea class="input"></textarea>'; const ta=el.querySelector('textarea'); ta.value=bl.text||''; ta.oninput=e=>bl.text=e.target.value; }
+        if(bl.t==='image'){ el.innerHTML=`<div class="small muted">Kép</div><div class="row"><img class="thumb" src="${esc(bl.url)}" alt=""><input class="input" style="flex:1" placeholder="Képaláírás (nem kötelező)" value="${esc(bl.caption||'')}"></div>`; el.querySelector('input').oninput=e=>bl.caption=e.target.value; }
+        if(bl.t==='video'){ el.innerHTML=`<div class="small muted">Videó (YouTube-link vagy feltöltött fájl)</div><input class="input" value="${esc(bl.url||'')}" placeholder="https://youtu.be/…">`; el.querySelector('input').oninput=e=>bl.url=e.target.value.trim(); }
+        if(bl.t==='pdf'){ el.innerHTML=`<div class="small muted">PDF / letölthető anyag</div><input class="input" value="${esc(bl.name||'')}" placeholder="Megjelenő név">`; el.querySelector('input').oninput=e=>bl.name=e.target.value; }
+        return el; },{min:1,reorder:true,add:[
+          ['+ Szöveg',()=>({t:'text',text:''})],
+          ['+ Kép',async()=>{ const r=await upload('image/*'); return r&&{t:'image',url:r.url}; }],
+          ['+ Videó (link)',()=>({t:'video',url:''})],
+          ['+ Videó feltöltése',async()=>{ const r=await upload('video/*'); return r&&{t:'video',url:r.url}; }],
+          ['+ PDF',async()=>{ const r=await upload('application/pdf'); return r&&{t:'pdf',url:r.url,name:r.name.replace(/\.pdf$/i,'')}; }] ]}));
+    }
+    if(kind==='homework'){
+      root.innerHTML=`<div class="field"><label>Feladat leírása</label><textarea class="input" id="hw"></textarea></div><div class="row" style="margin-bottom:14px">${b.img?`<img class="thumb" src="${esc(b.img)}" alt="">`:''}<button type="button" class="btn ghost small" id="hwimg">${b.img?'Kép csere':'🖼 Kép hozzáadása'}</button>${b.img?'<button type="button" class="btn ghost small" id="hwrm">✕</button>':''}</div>`;
+      $('#hw').value=b.text||''; $('#hw').oninput=e=>b.text=e.target.value;
+      $('#hwimg').onclick=safe(async()=>{ const r=await upload('image/*'); if(r){ b.img=r.url; draw(); } }); if($('#hwrm')) $('#hwrm').onclick=()=>{ delete b.img; draw(); };
+    }
+    if(kind==='quiz'){
+      root.innerHTML='<label class="small" style="font-weight:600">Kérdések</label>';
+      root.appendChild(listEd(b.questions,(q,qi)=>{ const el=document.createElement('div'); el.style.flex='1';
+        el.innerHTML=`<div class="row"><input class="input" style="flex:1" placeholder="Kérdés" value="${esc(q.q)}">${q.img?`<img class="thumb" src="${esc(q.img)}" alt="">`:''}<button type="button" class="btn ghost small" data-img>${q.img?'Kép csere':'🖼 Kép'}</button></div><div class="small muted" style="margin:8px 0 4px">Válaszok – jelöld be a helyeset:</div><div class="opts-ed"></div>`;
+        el.querySelector('input').oninput=e=>q.q=e.target.value;
+        el.querySelector('[data-img]').onclick=safe(async()=>{ const r=await upload('image/*'); if(r){ q.img=r.url; draw(); } });
+        const oe=el.querySelector('.opts-ed');
+        q.options.forEach((o,oi)=>{ const r=document.createElement('div'); r.className='row'; r.style.marginBottom='6px';
+          r.innerHTML=`<input type="radio" name="c${qi}" ${q.correct===oi?'checked':''} aria-label="Helyes válasz"><input class="input" style="flex:1" value="${esc(o)}" placeholder="Válasz ${oi+1}">${q.options.length>2?'<button type="button" class="btn ghost small">✕</button>':''}`;
+          r.querySelector('[type=radio]').onchange=()=>q.correct=oi; r.querySelector('.input').oninput=e=>q.options[oi]=e.target.value;
+          const x=r.querySelector('button'); if(x) x.onclick=()=>{ q.options.splice(oi,1); if(q.correct>=q.options.length) q.correct=0; draw(); };
+          oe.appendChild(r); });
+        if(q.options.length<5){ const ad=document.createElement('button'); ad.type='button'; ad.className='btn ghost small'; ad.textContent='+ Válasz'; ad.onclick=()=>{ q.options.push(''); draw(); }; oe.appendChild(ad); }
+        return el; },{min:1,reorder:true,add:[['+ Kérdés',()=>({q:'',options:['',''],correct:0})]]}));
+    }
+    if(kind==='match'){
+      root.innerHTML=`<div class="field"><label>Utasítás</label><input class="input" id="pr" value="${esc(b.prompt||'')}"></div><label class="small" style="font-weight:600">Párok (bal oldal – jobb oldal). Írhatsz emojit is, pl. 🐴</label>`;
+      $('#pr').oninput=e=>b.prompt=e.target.value;
+      root.appendChild(listEd(b.pairs,(p)=>{ const el=document.createElement('div'); el.className='row'; el.style.flex='1'; el.appendChild(itemEd(p.a,'Bal oldal')); el.appendChild(itemEd(p.b,'Jobb oldal')); return el; },{min:2,add:[['+ Pár',()=>({a:{},b:{}})]]}));
+    }
+    if(kind==='order'){
+      root.innerHTML=`<div class="field"><label>Utasítás</label><input class="input" id="pr" value="${esc(b.prompt||'')}"></div><label class="small" style="font-weight:600">Lépések a HELYES sorrendben (a lovas összekeverve kapja)</label>`;
+      $('#pr').oninput=e=>b.prompt=e.target.value;
+      root.appendChild(listEd(b.items,(it,i)=>{ const el=document.createElement('div'); el.className='row'; el.style.flex='1'; el.innerHTML=`<b>${i+1}.</b>`; el.appendChild(itemEd(it,'Lépés')); return el; },{min:2,reorder:true,add:[['+ Lépés',()=>({})]]}));
+    }
+    if(kind==='pick'){
+      root.innerHTML='<label class="small" style="font-weight:600">Körök – minden körben jelöld be a helyes képet/választ</label>';
+      root.appendChild(listEd(b.rounds,(rd,ri)=>{ const el=document.createElement('div'); el.style.flex='1';
+        el.innerHTML=`<input class="input" placeholder="Kérdés, pl. Melyik a nyereg?" value="${esc(rd.prompt||'')}" style="margin-bottom:8px"><div class="o"></div>`;
+        el.querySelector('input').oninput=e=>rd.prompt=e.target.value; const o=el.querySelector('.o');
+        rd.options.forEach((op,oi)=>{ const r=document.createElement('div'); r.className='row'; r.style.marginBottom='6px';
+          r.innerHTML=`<input type="radio" name="p${ri}" ${rd.correct===oi?'checked':''} aria-label="Helyes">`; r.querySelector('input').onchange=()=>rd.correct=oi; r.appendChild(itemEd(op,'Szöveg vagy emoji'));
+          if(rd.options.length>2){ const x=document.createElement('button'); x.type='button'; x.className='btn ghost small'; x.textContent='✕'; x.onclick=()=>{ rd.options.splice(oi,1); if(rd.correct>=rd.options.length) rd.correct=0; draw(); }; r.appendChild(x); }
+          o.appendChild(r); });
+        if(rd.options.length<6){ const ad=document.createElement('button'); ad.type='button'; ad.className='btn ghost small'; ad.textContent='+ Lehetőség'; ad.onclick=()=>{ rd.options.push({}); draw(); }; o.appendChild(ad); }
+        return el; },{min:1,reorder:true,add:[['+ Kör',()=>({prompt:'',options:[{},{},{}],correct:0})]]}));
+    }
+  };
+  draw(); dlg.showModal();
+}
+function clean(t){ const c=structuredClone(t); c.title=(c.title||'').trim(); const b=c.body;
+  if(b.ask!==undefined){ b.ask=(b.ask||'').trim(); if(!b.ask) delete b.ask; }
+  if(c.type==='lesson') b.blocks=b.blocks.filter(x=>x.t!=='text'||x.text?.trim()).filter(x=>x.t==='text'||x.url);
+  if(c.type==='quiz') b.questions=b.questions.map(q=>({...q,q:q.q.trim(),options:q.options.map(o=>o.trim())}));
+  return c; }
+const filled=it=>it&&((it.text||'').trim()||it.img);
+function validate(t){ const b=t.body;
+  if(!t.title) return 'Adj címet a feladatnak.';
+  if(t.type==='lesson'&&!b.blocks.length) return 'Adj hozzá legalább egy szöveget, képet vagy videót.';
+  if(t.type==='homework'&&!(b.text||'').trim()) return 'Írd le a feladatot.';
+  if(t.type==='quiz'){ for(const [i,q] of b.questions.entries()){ if(!q.q) return `A(z) ${i+1}. kérdés üres.`; if(q.options.some(o=>!o)) return `A(z) ${i+1}. kérdésnél van üres válasz.`; } }
+  if(t.type==='game'){
+    if(b.kind==='match'&&b.pairs.some(p=>!filled(p.a)||!filled(p.b))) return 'Minden párnál töltsd ki mindkét oldalt.';
+    if(b.kind==='order'&&b.items.some(i=>!filled(i))) return 'Minden lépést tölts ki.';
+    if(b.kind==='pick'&&b.rounds.some(r=>!r.prompt?.trim()||r.options.some(o=>!filled(o)))) return 'Minden körnél add meg a kérdést és minden lehetőséget.';
+  }
+  return null; }
+init();
+</script>
+</body>
+</html>
