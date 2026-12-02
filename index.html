@@ -58,6 +58,37 @@
   .xmas-later{width:100%;padding:.4em}
 }
 @media (prefers-reduced-motion: reduce){.xmas[open],.xmas[open]::backdrop{animation:none}}
+
+/* Karácsonyi utalvány szekció (dec. 24-ig) */
+.gift{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(120% 120% at 15% 10%,#2C5A47 0%,#1F4536 50%,#163326 100%);color:#F1F3EC;display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px)}
+.gift .flake{position:absolute;color:rgba(241,243,236,.16);line-height:1;user-select:none;pointer-events:none}
+.gift-art{display:grid;place-items:center;min-height:240px}
+.gift-art .xmas-card{max-width:340px;transform:rotate(-5deg)}
+.gift-art .xmas-card .t1{font-size:1.7rem}
+.gift-art .xmas-card img{width:48px;height:48px}
+.gift-body{display:flex;flex-direction:column;gap:16px;position:relative}
+.gift-body .eyebrow{color:#F5C77E}
+.gift-body h2{font-size:clamp(2rem,4vw,2.8rem);color:#fff}
+.gift-body > p{color:rgba(241,243,236,.82);max-width:46ch;margin:0}
+.gift-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.gift-opts li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:rgba(241,243,236,.08);border:1px solid rgba(241,243,236,.14);border-radius:12px;padding:10px 14px;font-size:.95rem}
+.gift-opts b{font-weight:600;white-space:nowrap;color:#F5C77E}
+.gift-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
+.gift-steps li{counter-increment:st;font-size:.9rem;color:rgba(241,243,236,.82);line-height:1.45}
+.gift-steps li::before{content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#9A5A1C;color:#fff;font-weight:700;font-size:.85rem;margin-bottom:8px}
+.gift-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.gift-cta .btn-ghost{color:#F1F3EC;border-color:rgba(241,243,236,.5)}
+.gift-note{font-size:.85rem;color:rgba(241,243,236,.6)}
+@media (max-width:860px){
+  .gift{grid-template-columns:1fr;border-radius:22px}
+  .gift-art{min-height:0;padding:14px 0 6px}.gift-art .xmas-card{max-width:250px}.gift-art .xmas-card .t1{font-size:1.3rem}
+}
+@media (max-width:680px){
+  .gift{margin-inline:-6px;padding:26px 20px}
+  .gift-steps{grid-template-columns:1fr;gap:10px}
+  .gift-steps li{display:flex;gap:12px;align-items:center}.gift-steps li::before{margin:0;flex:none}
+  .gift-cta .btn{flex:1 1 100%;justify-content:center}
+}
 </style>
 <title>Pilisborosjenői Lovasiskola – lovaglás, póniséta, tereplovaglás Budapest mellett</title>
 <meta name="description" content="Lovasoktatás kezdőknek és haladóknak, póniséta 3 éves kortól, tereplovaglás és lovastáborok Pilisborosjenőn, Budapesttől kb. 20 percre. Lovasóra 8 000 Ft-tól.">
@@ -663,6 +694,43 @@ section{scroll-margin-top:var(--head-h,65px)}
     </div>
   </section>
 
+  <section class="section" id="utalvany" aria-labelledby="gift-title">
+    <div class="wrap">
+      <div class="gift">
+        <span class="flake" style="left:4%;top:8%;font-size:22px" aria-hidden="true">❄</span><span class="flake" style="left:40%;top:6%;font-size:14px" aria-hidden="true">❄</span>
+        <span class="flake" style="right:4%;top:12%;font-size:18px" aria-hidden="true">❄</span><span class="flake" style="left:8%;bottom:8%;font-size:16px" aria-hidden="true">❄</span>
+        <span class="flake" style="right:10%;bottom:6%;font-size:26px" aria-hidden="true">❄</span>
+        <div class="gift-art" aria-hidden="true">
+          <div class="xmas-card">
+            <svg class="bow" viewBox="0 0 48 34"><path d="M24 17C14 2 2 4 6 14s14 5 18 3zM24 17c10-15 22-13 18-3S28 19 24 17z" fill="#B8742E"/><path d="M24 17l-7 16M24 17l7 16" stroke="#9A5A1C" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="17" r="5" fill="#9A5A1C"/></svg>
+            <img src="img/logo.png" alt="" width="48" height="48" loading="lazy">
+            <div><div class="t2">Pilisborosjenői Lovasiskola</div><div class="t1">Ajándék&shy;utalvány</div></div>
+          </div>
+        </div>
+        <div class="gift-body">
+          <p class="eyebrow">Karácsonyi ajándék · december 24-ig</p>
+          <h2 id="gift-title">Lovas élmény a fa alá</h2>
+          <p>Lepd meg a családot vagy a barátaidat egy élménnyel a lovak mellett. Bármelyik alkalmunkra kérhetsz ajándékutalványt.</p>
+          <ul class="gift-opts">
+            <li>Póniséta <b>8 000 Ft</b></li>
+            <li>Futószáras oktatás <b>8 000 Ft</b></li>
+            <li>Egyéni edzés <b>9 000 Ft</b></li>
+            <li>Tereplovaglás <b>12 000 Ft</b></li>
+            <li>Mozgásfejlesztés lóháton <b>15 000 Ft</b></li>
+          </ul>
+          <ol class="gift-steps">
+            <li>Hívj, és mondd el, melyik alkalmat ajándékoznád.</li>
+            <li>Elkészítjük a szép, nyomtatható utalványt.</li>
+            <li>A megajándékozott akkor egyeztet időpontot, amikor neki jó.</li>
+          </ol>
+          <div class="gift-cta">
+            <a class="btn btn-primary" href="tel:+36317815152">Utalványt kérek · 06 31 781 5152</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="taborok" aria-labelledby="camps-title">
     <div class="wrap">
       <div class="section-head">
@@ -1020,26 +1088,32 @@ section{scroll-margin-top:var(--head-h,65px)}
 </script>
 
 <script>
-/* Karácsonyi utalvány: 10 mp után egyszer feldobjuk, dec. 24-ig, és naponta legfeljebb egyszer */
+/* Karácsonyi utalvány: dec. 24-ig szekció + 10 mp után egyszer felugró ablak (utána 3 napig nem) */
 (function(){
+  var END=new Date('2026-12-25T00:00:00+01:00');
+  if(new Date()>=END){ var sec=document.getElementById('utalvany'); if(sec) sec.remove(); return; }
   var d=document.getElementById('xmas'); if(!d||!d.showModal) return;
-  var END=new Date('2026-12-25T00:00:00+01:00'), KEY='pbj-xmas-2026';
-  if(new Date()>=END || /[?&]novoucher/.test(location.search)) return;
-  var today=new Date().toISOString().slice(0,10);
-  try{ if(localStorage.getItem(KEY)===today) return; }catch(e){}
+  var KEY='pbj-xmas-2026-shown', DAYS=3;
+  if(/[?&]novoucher/.test(location.search)) return;
+  try{ var last=+localStorage.getItem(KEY)||0; if(Date.now()-last < DAYS*864e5) return; }catch(e){}
   var close=function(){ d.close(); };
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('[data-close]')) close(); });
-  d.addEventListener('close',function(){ try{ localStorage.setItem(KEY,today); }catch(e){} });
   d.querySelector('[data-go]').addEventListener('click',function(e){
-    // Számítógépen nincs telefonhívás: a kapcsolat részhez ugrunk, ahol a szám másolható
-    if(!window.matchMedia('(pointer:coarse)').matches){ e.preventDefault(); close(); var k=document.getElementById('kapcsolat'); if(k) k.scrollIntoView({behavior:'smooth'}); }
+    // Számítógépen nincs telefonhívás: az utalvány részhez ugrunk
+    if(!window.matchMedia('(pointer:coarse)').matches){ e.preventDefault(); close(); var k=document.getElementById('utalvany'); if(k) k.scrollIntoView({behavior:'smooth'}); }
     else close();
   });
   setTimeout(function(){
     if(document.hidden){ document.addEventListener('visibilitychange',function v(){ if(!document.hidden){ document.removeEventListener('visibilitychange',v); setTimeout(open,1500); } }); }
     else open();
   },10000);
-  function open(){ if(document.querySelector('dialog[open]')) return; d.showModal(); d.focus({preventScroll:true}); }
+  function open(){
+    if(document.querySelector('dialog[open]')) return;
+    // Ha épp az utalvány részt nézi, nem zavarjuk
+    var g=document.getElementById('utalvany'); if(g){ var r=g.getBoundingClientRect(); if(r.top<innerHeight*0.6&&r.bottom>innerHeight*0.4) return; }
+    try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){}
+    d.showModal(); d.focus({preventScroll:true});
+  }
 })();
 </script>
 </body>
