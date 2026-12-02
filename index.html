@@ -60,23 +60,24 @@
 @media (prefers-reduced-motion: reduce){.xmas[open],.xmas[open]::backdrop{animation:none}}
 
 /* Karácsonyi utalvány szekció (dec. 24-ig) */
-.gift{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(120% 120% at 15% 10%,#2C5A47 0%,#1F4536 50%,#163326 100%);color:#F1F3EC;display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px)}
+.gift{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(120% 120% at 15% 10%,#2C5A47 0%,#1F4536 50%,#163326 100%);color:#F1F3EC;display:grid;grid-template-columns:.75fr 1.25fr;gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(24px,3.2vw,40px) clamp(24px,4vw,48px)}
+.gift-sec{padding-block:clamp(16px,2.5vw,28px)}
 .gift .flake{position:absolute;color:rgba(241,243,236,.16);line-height:1;user-select:none;pointer-events:none}
-.gift-art{display:grid;place-items:center;min-height:240px}
-.gift-art .xmas-card{max-width:340px;transform:rotate(-5deg)}
-.gift-art .xmas-card .t1{font-size:1.7rem}
+.gift-art{display:grid;place-items:center;min-height:200px}
+.gift-art .xmas-card{max-width:290px;transform:rotate(-5deg)}
+.gift-art .xmas-card .t1{font-size:1.5rem}
 .gift-art .xmas-card img{width:48px;height:48px}
-.gift-body{display:flex;flex-direction:column;gap:16px;position:relative}
+.gift-body{display:flex;flex-direction:column;gap:12px;position:relative}
 .gift-body .eyebrow{color:#F5C77E}
-.gift-body h2{font-size:clamp(2rem,4vw,2.8rem);color:#fff}
+.gift-body h2{font-size:clamp(1.8rem,3vw,2.3rem);color:#fff}
 .gift-body > p{color:rgba(241,243,236,.82);max-width:46ch;margin:0}
-.gift-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:4px 0 0;padding:0;list-style:none}
-.gift-opts li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:rgba(241,243,236,.08);border:1px solid rgba(241,243,236,.14);border-radius:12px;padding:10px 14px;font-size:.95rem}
+.gift-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:2px 0 0;padding:0;list-style:none}
+.gift-opts li{display:flex;flex-direction:column;gap:1px;line-height:1.3;background:rgba(241,243,236,.08);border:1px solid rgba(241,243,236,.14);border-radius:10px;padding:7px 12px;font-size:.9rem}
 .gift-opts b{font-weight:600;white-space:nowrap;color:#F5C77E}
 .gift-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
-.gift-steps li{counter-increment:st;font-size:.9rem;color:rgba(241,243,236,.82);line-height:1.45}
-.gift-steps li::before{content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#9A5A1C;color:#fff;font-weight:700;font-size:.85rem;margin-bottom:8px}
-.gift-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.gift-steps li{counter-increment:st;font-size:.85rem;color:rgba(241,243,236,.82);line-height:1.4;display:flex;gap:8px;align-items:flex-start}
+.gift-steps li::before{content:counter(st);display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#9A5A1C;color:#fff;font-weight:700;font-size:.75rem}
+.gift-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:2px}
 .gift-cta .btn-ghost{color:#F1F3EC;border-color:rgba(241,243,236,.5)}
 .gift-note{font-size:.85rem;color:rgba(241,243,236,.6)}
 @media (max-width:860px){
@@ -86,7 +87,8 @@
 @media (max-width:680px){
   .gift{margin-inline:-6px;padding:26px 20px}
   .gift-steps{grid-template-columns:1fr;gap:10px}
-  .gift-steps li{display:flex;gap:12px;align-items:center}.gift-steps li::before{margin:0;flex:none}
+  .gift-steps li{align-items:center}
+  .gift-opts li{flex-direction:row;justify-content:space-between;align-items:baseline}
   .gift-cta .btn{flex:1 1 100%;justify-content:center}
 }
 </style>
@@ -694,7 +696,7 @@ section{scroll-margin-top:var(--head-h,65px)}
     </div>
   </section>
 
-  <section class="section" id="utalvany" aria-labelledby="gift-title">
+  <section class="section gift-sec" id="utalvany" aria-labelledby="gift-title">
     <div class="wrap">
       <div class="gift">
         <span class="flake" style="left:4%;top:8%;font-size:22px" aria-hidden="true">❄</span><span class="flake" style="left:40%;top:6%;font-size:14px" aria-hidden="true">❄</span>
