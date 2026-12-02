@@ -151,8 +151,9 @@ label.check input{width:20px;height:20px;accent-color:var(--accent)}
   .wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
   main{padding:16px 0 calc(48px + env(safe-area-inset-bottom))}
   .topbar .wrap{min-height:54px}
-  .brand{font-size:.98rem}.brand img{width:32px;height:32px}
-  .topbar .who{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+  .brand{font-size:.98rem;white-space:nowrap;flex:0 0 auto}.brand img{width:32px;height:32px}
+  .topbar .row{flex-wrap:nowrap;min-width:0}
+  .topbar .who{max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
   h1{font-size:1.6rem}
   .card{padding:16px}
   .btn{min-height:44px}
