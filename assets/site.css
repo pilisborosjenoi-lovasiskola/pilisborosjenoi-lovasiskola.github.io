@@ -495,3 +495,5 @@ section{scroll-margin-top:var(--head-h,65px)}
 div.todo,p.todo{display:block;padding:10px 14px;margin:10px 0}
 .preview-bar{position:sticky;top:0;z-index:50;background:#5C4600;color:#FFF3BF;text-align:center;font-size:.85rem;font-weight:600;padding:6px 12px}
 @media (max-width:860px){.sp-split{grid-template-columns:1fr}.sp-split img{aspect-ratio:4/3}}
+#gyik .sp-body{margin-inline:auto}#gyik .sp-body>.eyebrow,#gyik .sp-body>h2{text-align:center}
+@media(min-width:900px){.sp-hero img.flip{transform:scaleX(-1)}}
